@@ -36,7 +36,6 @@ home.nix         your user config: shell, packages, and the symlinks
 home/            the REAL files, symlinked into place
   .config/nvim/    neovim config (plugins live in lua/plugins/*.lua)
   .config/wezterm/ terminal config
-  .config/herdr/   herdr config
   .claude/         claude code settings
   AGENTS.md        shared instructions for claude/codex/opencode
 ```

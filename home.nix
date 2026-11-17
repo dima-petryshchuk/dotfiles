@@ -13,9 +13,14 @@ let
     exec ${pkgs.nodejs}/bin/node ${pkgs.playwright}/cli.js "$@"
   '';
 
-  # `jp status`: June production questions from any folder, Claude Code's `!` included
+  # `jp <agency slug> status`: June production questions from any folder, Claude Code's `!` included
   jp = pkgs.writeShellScriptBin "jp" ''
     exec bash ${config.home.homeDirectory}/Documents/Snap/lab/prod/prod.sh "$@"
+  '';
+
+  # `cmeter` (-w to watch): 5h and weekly limits for both claude code logins
+  cmeter = pkgs.writeShellScriptBin "cmeter" ''
+    exec ${pkgs.python3}/bin/python3 ${dotfiles}/home/bin/cmeter.py "$@"
   '';
 
   # nixpkgs marks abctl broken on Darwin because its telemetry test suite
@@ -92,6 +97,7 @@ in
     tree-sitter # CLI nvim-treesitter shells out to for parsers without prebuilt binaries (e.g. luadoc)
     nodejs   # node + npm
     jp
+    cmeter
     playwright-cli # `playwright screenshot <url> <file>` - browser verification for any app, see cleardesk-technical/patterns/browser-verification.md
     playwright-mcp # browser tools over MCP - the only hands Junebug (Snap's overnight QA) has
     agent-browser # driven browser for QA - open/snapshot/click/screenshot. what /ce-dogfood runs on
@@ -101,12 +107,12 @@ in
     uv        # Python package/venv manager - wshobson/agents' generator scripts shell out to `uv run`
     ngrok     # local tunnel - exposes localhost webhooks (e.g. Twilio inbound SMS) to the public internet
     twilio-cli # Twilio CLI - manage numbers/messaging, tail the debugger, from the terminal
-    infisical # secrets CLI - `infisical run -- just up` injects Snap's credentials from the self-hosted instance on Railway, so backend/.env need not exist
     just # command runner - Snap's verb surface (`just up`), see Snap/justfile
     process-compose # supervises a Snap stack's processes (db, api, console, panel, tunnel)
     gitleaks  # secret scanner - Snap's pre-push hook refuses a push that carries a key
     graphviz  # `dot` - renders mingrammer/diagrams (Python) architecture diagrams
     ffmpeg    # chunks recordings and pulls frames - Riffrec capture analysis
+    whisper-cpp  # `whisper-cli` - transcribes Snap's feedback recordings on this laptop, see Snap/lab/feedback/transcribe.sh
     abctl-darwin
     tun2socks  # userspace tun->socks5: laptop half of the pairvpn-clone tunnel (utun + gvisor netstack)
     xcodegen   # generates the pairvpn-clone phone app's .xcodeproj from project.yml
@@ -132,9 +138,13 @@ in
       j = "just";
       gy = "gemini --yolo";
       cc = "claude --dangerously-skip-permissions --append-system-prompt-file ~/.claude/sr_opus_5_system_prompt.md";
+      # cc on the API key from the keychain, billed to the key instead of the claude.ai login
+      cc-api = "ANTHROPIC_API_KEY=$(security find-generic-password -ws anthropic) claude --dangerously-skip-permissions --append-system-prompt-file ~/.claude/sr_opus_5_system_prompt.md";
       # cc on the okf account, same config as cc
       cc-okf = "CLAUDE_CONFIG_DIR=$HOME/.claude-okf claude --dangerously-skip-permissions --append-system-prompt-file ~/.claude/sr_opus_5_system_prompt.md";
       co = "codex --full-auto";
+      # herdr app's terminal cli; the app updates the binary in place
+      hc = "$HOME/.local/bin/herdr-core";
       # key stays in the keychain, only opencode sees it
       opencode = "OPENROUTER_API_KEY=$(security find-generic-password -ws openrouter) opencode";
     };
@@ -158,8 +168,17 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm";
   home.file.".config/nvim".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/nvim";
-  home.file.".config/herdr".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr";
+  # per file: the app writes its own state and guide into the rest of the folder
+  home.file.".config/herdr-app/keys.json" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/keys.json";
+    force = true; # the running app recreates its own copy
+  };
+  home.file.".config/herdr-app/settings.json" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/settings.json";
+    force = true; # the running app recreates its own copy
+  };
+  home.file.".config/herdr-app/themes/dracula.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/themes/dracula.json";
   home.file.".claude/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/settings.json";
   home.file.".config/opencode/opencode.jsonc".source =

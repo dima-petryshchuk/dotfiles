@@ -11,10 +11,7 @@
   nixpkgs.config.allowUnfree = true;
   nixpkgs.overlays = [
     (final: prev: {
-      # unstable's node_modules hash for 2.2.5 does not match what bun fetches on darwin; pin the fetched one
-      opencode = nixpkgs-unstable.legacyPackages.${prev.system}.opencode.overrideAttrs (old: {
-        node_modules = old.node_modules.overrideAttrs { outputHash = "sha256-dIveiaiPFGSItwLyeMuPDxTE9gpvvnlTCB/+nG24qCc="; };
-      });
+      opencode = nixpkgs-unstable.legacyPackages.${prev.system}.opencode;
       # >= 1.116: older ones wedge a process when a `process logs` reader hangs up mid-backlog
       process-compose = nixpkgs-unstable.legacyPackages.${prev.system}.process-compose;
       # railway/iac needs CLI >= 5.42.1, ahead of nixpkgs unstable - bump to upstream release
@@ -22,6 +19,7 @@
         version = "5.63.1";
         src = old.src.override { rev = "v${version}"; hash = "sha256-2VL7TDbjkSH92ayk68miyXhIa3mYpWN6TPwAJT9jR/k="; };
         cargoDeps = prev.rustPlatform.fetchCargoVendor { inherit src; hash = "sha256-6WVbstup2Y0mu+ah7XqAnn+EEF2TL3nv7kNsPT4RIHA="; };
+        buildInputs = (old.buildInputs or [ ]) ++ [ prev.sqlite ]; # links -lsqlite3 since 5.63
         doCheck = false; # cloud_agent tests write to $HOME and spawn local tools, sandbox blocks both
       });
     })
@@ -57,7 +55,7 @@
     onActivation.upgrade = true;   # keep casks/brews current on rebuild
     onActivation.extraFlags = [ "--force" ];
     brews = [
-      "herdr"
+      "open-code-review"
       "postgresql@16"
       "rtk"
       "wget"

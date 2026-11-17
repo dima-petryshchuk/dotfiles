@@ -18,6 +18,31 @@
 - Whenever you create a git worktree, copy over the `.env` file (and any other gitignored files the app needs to run, e.g. `.env.*`) from the source checkout into the new worktree. Worktrees only carry tracked files, so gitignored env files are missing by default and the app will fail to boot until they're copied over.
 - This machine's CLI tools, packages, and system settings are managed declaratively through `~/dotfiles` (a nix-darwin + home-manager flake, symlinked at `~/.dotfiles`). Package installs (`home.packages` in `home.nix`), Homebrew casks/brews (`configuration.nix`), and background services (`launchd.agents` in `home.nix`) all live there - never `brew install`, `npm install -g`, `pip install`, etc. a CLI tool directly, and never edit files under `/nix/store` or `/etc/profiles` (they're generated, read-only in practice). Add the package/service to the appropriate `.nix` file instead, then run `~/dotfiles/rebuild.sh` (needs the user's sudo password interactively - ask them to run it themselves, don't try to pipe a password into `sudo`) to apply it. Also update tracked config files under `home/` (e.g. `home/.config/opencode/opencode.jsonc`) rather than editing the live dotfile directly, since most of `~/.config` is home-manager-managed out-of-store symlinks back into this repo.
 
+## Terminals (Herdr app)
+
+I work in the Herdr app (Herdr.app). Its CLI is `hc`, at `~/.local/bin/herdr-core` (call it by that full path; `hc` is only a shell alias). There is no herdr TUI: the `herdr` command is gone, never use it.
+A chat in the app has `HC_TERMINAL_ID` set (e.g. `t1w`). Terminals are addressed `t7` or by `--name`. `herdr-core <command> --help` is the authority on syntax.
+
+- `hc ls` lists live terminals, `hc read <t>` prints one's screen, `hc get <t>` shows its state.
+- `hc run --bg --name <n> <cmd>` starts a program in a new terminal, a child of mine that ends when I end unless `--outlive-parent`. Without `--bg` it waits like a shell.
+- `hc send <t> <text>` types text and Enter, `hc keys <t> ctrl+c`, `hc wait <t>` until it settles (use instead of sleep), `hc kill <t>`.
+- A child's exit arrives as an `<hc>` note in my chat.
+- I can't swap my own terminal's program. To put something in the window I'm looking at, I attach to it myself (`hc attach <t>`, ctrl+\ detaches); say so instead of guessing.
+- Reopen a closed Claude chat: session files are `~/.claude/projects/<cwd-with-dashes>/<id>.jsonl`; a live chat's id is in `~/.claude/sessions/<pid>.json`. Start it with `hc run --bg --outlive-parent claude --dangerously-skip-permissions --append-system-prompt-file ~/.claude/sr_opus_5_system_prompt.md --resume <id>`.
+
+## Secrets
+
+Real secrets (not settings or ids) live in Google Secret Manager, project `june-510220`, one per key, named after the env var, each with a `description` annotation.
+List with `gcloud secrets list --project june-510220 --format="table(name.basename(), annotations.description)"`; pass a value into a command, never print it: `X=$(gcloud secrets versions access latest --secret=X --project june-510220) cmd`.
+
+## Browser
+
+`agent-browser` drives a real Chrome. When a task needs a website (a dashboard setting, a sign-up, a page behind a login, a key to copy, checking what a page shows), do it yourself with it instead of handing me click-by-click steps. Reach for it first.
+- Once per session, read `agent-browser skills get core` for how it works.
+- `--profile ~/.agent-browser/profile --headed`: its own Chrome profile that keeps logins between sessions, in a window I can watch. My daily browser is Dia, whose logins it cannot read, so the first time a site needs me signed in, open it there and ask me to sign in once.
+- Still ask me before an outward step: creating an account, paying, sending, deleting.
+- Never print a secret a page shows; pipe it where it goes. A repo's own rules on what a session may open win (Snap: no production webapp, logs or real agency WellSky).
+
 ## Working style
 
 - Finish the whole task before stopping. Stop only for a decision that is mine, or before a destructive or outward action. Never end on "want me to continue?" when the next step is obvious.
