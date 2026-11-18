@@ -163,6 +163,22 @@ in
     };
   };
 
+  # writes ~/.config/git/config; ~/.gitconfig keeps identity and credentials and wins on a clash
+  programs.git = {
+    enable = true;
+    ignores = [ "**/.claude/settings.local.json" ];
+  };
+
+  # git diff, log, show and blame page through delta: line numbers, syntax colors
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+    options = {
+      line-numbers = true;
+      navigate = true; # n and N jump between files
+    };
+  };
+
   # Edit-in-place: the real file stays in my repo, ~/.config just points at it.
   home.file.".config/wezterm".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/wezterm";
