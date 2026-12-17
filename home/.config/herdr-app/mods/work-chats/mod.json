@@ -1,0 +1,2 @@
+{ "place": "none", "title": "Past chats", "overlay": { "kind": "popup", "at": "top", "offset": 60, "width": 660, "height": 0.7 },
+  "palette": [{ "title": "Find a past chat", "command": "mod.open", "args": { "name": "work-chats" }, "words": "history search resume" }] }

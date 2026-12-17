@@ -17,3 +17,7 @@ home/.config/herdr/*.sock.agent
 home/.config/herdr/session-snapshots/
 home/.config/herdr/session-history.json
 home/.config/herdr/release-notes.json
+
+# written into each mod by the herdr app
+home/.config/herdr-app/mods/*/*.d.ts
+home/.config/herdr-app/mods/*/jsconfig.json

@@ -1,0 +1,4 @@
+{ "place": "none", "title": "Work sidebar",
+  "palette": [{ "title": "Open work and all chats", "command": "work-side.wall", "words": "wall threads projects branches worktrees status" },
+    { "title": "Tidy chats into groups", "command": "work-side.tidy", "words": "cleanup sort spaces" },
+    { "title": "Show this chat's web app", "command": "work-side.preview", "words": "preview grab react browser" }] }

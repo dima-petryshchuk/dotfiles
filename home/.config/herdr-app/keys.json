@@ -70,5 +70,12 @@
     "cmd-left": "send:\u0001",
     "cmd-right": "send:\u0005",
     "cmd-backspace": "send:\u0015"
+  },
+  "layout:work": {
+    "cmd-shift-u": "work-side.attention",
+    "cmd-shift-m": "work-side.wall",
+    "ctrl-shift-m": "work-side.wall",
+    "cmd-shift-b": "work-side.preview",
+    "cmd-shift-f": "mod.open:work-chats"
   }
 }

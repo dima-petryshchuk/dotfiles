@@ -79,6 +79,8 @@ let
 in
 
 {
+  imports = [ ./skills.nix ];
+
   home.username = user;
   home.homeDirectory = "/Users/${user}";
   home.stateVersion = "24.11";
@@ -193,8 +195,37 @@ in
     source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/settings.json";
     force = true; # the running app recreates its own copy
   };
+  home.file.".config/herdr-app/layouts/work.json" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/layouts/work.json";
+    force = true;
+  };
+  home.file.".config/herdr-app/mods/work-side" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/mods/work-side";
+    force = true;
+  };
+  home.file.".config/herdr-app/mods/work-chats" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/mods/work-chats";
+    force = true;
+  };
+  home.file.".config/herdr-app/mods/work-preview" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/mods/work-preview";
+    force = true;
+  };
+  # a real folder, not a link: herdr only reloads changed frames in one
+  home.file.".config/herdr-app/mods/work-preview-screen/main.js" = {
+    source = ./home/.config/herdr-app/mods/work-preview-screen/main.js;
+    force = true;
+  };
+  home.file.".config/herdr-app/mods/work-preview-screen/mod.json" = {
+    source = ./home/.config/herdr-app/mods/work-preview-screen/mod.json;
+    force = true;
+  };
   home.file.".config/herdr-app/themes/dracula.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/themes/dracula.json";
+  home.file.".config/herdr-app/themes/catppuccin-mocha.json" = {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr-app/themes/catppuccin-mocha.json";
+    force = true;
+  };
   home.file.".claude/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/settings.json";
   home.file.".config/opencode/opencode.jsonc".source =

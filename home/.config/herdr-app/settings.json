@@ -5,6 +5,13 @@
   },
   "font_ligatures": false,
   "minimum_contrast": 1,
-  "theme": "dracula",
+  "theme": "catppuccin-mocha",
+  "layouts": {
+    "main": {
+      "pane_gaps": "4",
+      "sidebar_button": "rail",
+      "space_marks": "letter"
+    }
+  },
   "appearance": "dark"
 }
