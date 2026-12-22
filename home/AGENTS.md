@@ -28,6 +28,8 @@ A chat in the app has `HC_TERMINAL_ID` set (e.g. `t1w`). Terminals are addressed
 - `hc send <t> <text>` types text and Enter, `hc keys <t> ctrl+c`, `hc wait <t>` until it settles (use instead of sleep), `hc kill <t>`.
 - A child's exit arrives as an `<hc>` note in my chat.
 - I can't swap my own terminal's program. To put something in the window I'm looking at, I attach to it myself (`hc attach <t>`, ctrl+\ detaches); say so instead of guessing.
+- Spaces, tabs and splits are the app's, driven by `/Applications/Herdr.app/Contents/MacOS/Herdr` (`ls`, `commands`, `do <command> --arg value`); `hc` and its `herdr.space`/`herdr.tab` labels don't move a pane.
+- "Move this chat to space X" means a split pane beside the chat already there, not a new tab: `do terminal.park --terminal <me>`, `do space.select --id <space>`, `do tab.select --id <tab>`, `do pane.focus --terminal <the chat there>`, `do terminal.keep --terminal <me> --place right`. Ids come from `Herdr ls`.
 - Reopen a closed Claude chat: session files are `~/.claude/projects/<cwd-with-dashes>/<id>.jsonl`; a live chat's id is in `~/.claude/sessions/<pid>.json`. Start it with `hc run --bg --outlive-parent claude --dangerously-skip-permissions --append-system-prompt-file ~/.claude/sr_opus_5_system_prompt.md --resume <id>`.
 
 ## Secrets
@@ -40,6 +42,7 @@ List with `gcloud secrets list --project june-510220 --format="table(name.basena
 `agent-browser` drives a real Chrome. When a task needs a website (a dashboard setting, a sign-up, a page behind a login, a key to copy, checking what a page shows), do it yourself with it instead of handing me click-by-click steps. Reach for it first.
 - Once per session, read `agent-browser skills get core` for how it works.
 - `--profile ~/.agent-browser/profile --headed`: its own Chrome profile that keeps logins between sessions, in a window I can watch. My daily browser is Dia, whose logins it cannot read, so the first time a site needs me signed in, open it there and ask me to sign in once.
+- The profile runs one Chrome at a time. Open it in your own named session (`--session <task>`), and `agent-browser --session <task> close` when done. If another session already holds it, or a launch fails with "Chrome exited early (exit code: 0)", never retry the same profile (each retry opens another window in the Chrome already running): copy it instead, `rsync -a --exclude 'Singleton*' --exclude '*Cache*' ~/.agent-browser/profile/ <scratchpad>/profile/`, and launch on the copy (rsync warns about files the running Chrome removes; ignore it). Copies are fine, as many as needed; a login made in a copy stays in that copy, so delete it when done.
 - Still ask me before an outward step: creating an account, paying, sending, deleting.
 - Never print a secret a page shows; pipe it where it goes. A repo's own rules on what a session may open win (Snap: no production webapp, logs or real agency WellSky).
 

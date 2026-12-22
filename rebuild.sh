@@ -12,20 +12,11 @@ LOG_DIR="$DIR/logs"
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/rebuild-$(date +%Y%m%d-%H%M%S).log"
 
-dock_state() {
-	echo "--- $(date '+%H:%M:%S') Dock agent ---"
-	launchctl print "gui/$(id -u)/com.apple.Dock.agent" 2>&1 | grep -E "state|last exit code|runs ="
-	echo "--- Caskroom ---"
-	ls /opt/homebrew/Caskroom/ 2>&1
-}
-
 {
 	echo "=== rebuild start $(date) ==="
-	dock_state
-	echo "=== darwin-rebuild switch ==="
 	sudo darwin-rebuild switch --flake ~/.dotfiles#mac
-	echo "=== darwin-rebuild done $(date) ==="
-	dock_state
+	# keep two weeks of system generations to roll back to; everything older is freed
+	sudo nix-collect-garbage --delete-older-than 14d
 	echo "=== rebuild end $(date) ==="
 } 2>&1 | tee "$LOG"
 

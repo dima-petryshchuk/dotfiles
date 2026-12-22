@@ -63,6 +63,12 @@
     "enableAutoUpdate": false,
     "enableAutoUpdateNotification": true
   },
+  "mcpServers": {
+    "rea": {
+      "command": "rea",
+      "args": ["mcp"]
+    }
+  },
   "privacy": {
     "usageStatisticsEnabled": false
   },
@@ -83,6 +89,7 @@
         "context-used"
       ]
     },
-    "errorVerbosity": "full"
+    "errorVerbosity": "full",
+    "theme": "Default Light"
   }
 }

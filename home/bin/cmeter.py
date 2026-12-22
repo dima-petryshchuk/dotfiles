@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 HOME = Path.home()
-CONFIG_DIRS = [HOME / ".claude", HOME / ".claude-okf", HOME / ".claude-dm"]
+CONFIG_DIRS = [HOME / ".claude", HOME / ".claude-cd", HOME / ".claude-okf", HOME / ".claude-dm"]
 # an email not listed shows its local part
 SHORT = {"dmytrodim@gmail.com": "dm", "dima@junecare.ai": "jc", "dmytro@cleardesk.com": "cd"}
 CLIENT_ID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e"
@@ -21,7 +21,7 @@ WIDTH = 24
 LINE_WIDTH = 6
 CACHE = HOME / ".cache" / "cmeter.json"
 LOCK = HOME / ".cache" / "cmeter.lock"
-CACHE_TTL = 60
+CACHE_TTL = 180
 UA = {"User-Agent": "cmeter/1.0"}
 
 
@@ -136,8 +136,12 @@ def render(accounts):
 
 
 def refresh_cache():
+    # a failed read keeps that login's last numbers beside its error
+    last = {a["label"]: a for a in json.loads(CACHE.read_text())} if CACHE.exists() else {}
+    accounts = [{**{k: v for k, v in last.get(a["label"], {}).items() if k in ("five_hour", "seven_day")}, **a}
+                if "error" in a else a for a in fetch()]
     tmp = CACHE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(fetch()))
+    tmp.write_text(json.dumps(accounts))
     tmp.replace(CACHE)
 
 
@@ -193,7 +197,7 @@ def status_line():
     for a in json.loads(CACHE.read_text()):
         if a.get("logged_out"):
             parts.append(f"{a['short']}:\033[2mno login\033[0m")
-        elif "error" in a:
+        elif "five_hour" not in a:
             parts.append(f"{a['short']}:\033[31m?\033[0m")
         elif current in a["dirs"]:
             parts.append(f"\033[1m{a['short']}\033[0m:{short(a['five_hour'], False)} - {short(a['seven_day'], True)}")

@@ -15,7 +15,7 @@ let
 
   # `jp <agency slug> status`: June production questions from any folder, Claude Code's `!` included
   jp = pkgs.writeShellScriptBin "jp" ''
-    exec bash ${config.home.homeDirectory}/Documents/Snap/lab/prod/prod.sh "$@"
+    exec bash ${config.home.homeDirectory}/Documents/JuneWS/Repos/June/tools/prod/prod.sh "$@"
   '';
 
   # `cmeter` (-w to watch): 5h and weekly limits for both claude code logins
@@ -30,6 +30,45 @@ let
     doCheck = false;
     meta = old.meta // { broken = false; };
   });
+  # firstmate (~/Documents/firstmate) toolchain: release binaries, darwin-arm64 only.
+  # bump: new version + the darwin-arm64 line of the release's checksums.txt
+  kunchenBin = { pname, version, sha256 }: pkgs.stdenvNoCC.mkDerivation {
+    inherit pname version;
+    src = pkgs.fetchurl {
+      url = "https://github.com/kunchenguid/${pname}/releases/download/v${version}/${pname}-v${version}-darwin-arm64.tar.gz";
+      inherit sha256;
+    };
+    sourceRoot = ".";
+    installPhase = "install -Dm755 ${pname} $out/bin/${pname}";
+  };
+  treehouse = kunchenBin {
+    pname = "treehouse";
+    version = "3.1.8";
+    sha256 = "007c55c26e0bd8b672b1a917465f06c3f89d93a66cd171364ffb65743d268601";
+  };
+  no-mistakes = kunchenBin {
+    pname = "no-mistakes";
+    version = "1.106.1";
+    sha256 = "3105ae3ffd9f5f6dc27674302dcd126a89ba9c23d43ecb8be5e266ac52f1472c";
+  };
+  # firstmate's npm tools, one tree. bump: versions in pkgs/firstmate-axi/package.json, `npm install --package-lock-only` there
+  firstmate-axi = pkgs.buildNpmPackage {
+    pname = "firstmate-axi";
+    version = "0";
+    src = ./pkgs/firstmate-axi;
+    npmDeps = pkgs.importNpmLock { npmRoot = ./pkgs/firstmate-axi; };
+    npmConfigHook = pkgs.importNpmLock.npmConfigHook;
+    dontNpmBuild = true;
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    installPhase = ''
+      mkdir -p $out/libexec/firstmate-axi $out/bin
+      cp -r node_modules $out/libexec/firstmate-axi/
+      for t in gh-axi chrome-devtools-axi tasks-axi quota-axi; do
+        makeWrapper ${pkgs.nodejs}/bin/node $out/bin/$t --add-flags $out/libexec/firstmate-axi/node_modules/$t/dist/bin/$t.js
+      done
+      makeWrapper ${pkgs.nodejs}/bin/node $out/bin/lavish-axi --add-flags $out/libexec/firstmate-axi/node_modules/lavish-axi/dist/cli.mjs
+    '';
+  };
   # pi isn't in nixpkgs - build it from the lockfile in pkgs/pi.
   # bump: edit the version in pkgs/pi/package.json, `npm install --package-lock-only` there
   pi = pkgs.buildNpmPackage {
@@ -76,6 +115,38 @@ let
         --set-default GOOGLE_CLOUD_LOCATION global
     '';
   };
+  # rea (reverse engineer anything) MCP server for gemini, built from github source, never the npm tarball.
+  # bump: new tag's rev, hash = "" to read the right one. scripts off: frida's install downloads a prebuilt
+  rea = let
+    src = pkgs.fetchFromGitHub {
+      owner = "morluto";
+      repo = "rea";
+      rev = "d74549e495c58eb4a560279fd9f05508401ea0a0"; # rea-agents-6.9.0
+      hash = "sha256-n96fXl7OKRIlQ/nKGBDjN8kT4RIr2atgrQAU379lsoQ=";
+    };
+  in pkgs.buildNpmPackage {
+    pname = "rea";
+    version = "6.9.0";
+    inherit src;
+    nodejs = pkgs.nodejs_24;
+    npmDeps = pkgs.importNpmLock { npmRoot = src; };
+    npmConfigHook = pkgs.importNpmLock.npmConfigHook;
+    npmFlags = [ "--ignore-scripts" ];
+    env.TURBO_TELEMETRY_DISABLED = "1";
+    buildPhase = ''
+      runHook preBuild
+      export HOME=$TMPDIR
+      npm run build --ignore-scripts
+      npm prune --omit=dev --ignore-scripts
+      runHook postBuild
+    '';
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    installPhase = ''
+      mkdir -p $out/lib/rea $out/bin
+      cp -r package.json dist scripts skills bridge native third_party node_modules $out/lib/rea/
+      makeWrapper ${pkgs.nodejs_24}/bin/node $out/bin/rea --add-flags $out/lib/rea/scripts/rea.mjs
+    '';
+  };
 in
 
 {
@@ -105,7 +176,11 @@ in
     agent-browser # driven browser for QA - open/snapshot/click/screenshot. what /ce-dogfood runs on
     opencode  # opencode CLI
     pi        # pi coding agent CLI
+    treehouse     # git worktree pool - firstmate gives each crewmate one
+    no-mistakes   # firstmate's validation pipeline: review, tests, push, PR
+    firstmate-axi # gh-axi, chrome-devtools-axi, tasks-axi, quota-axi, lavish-axi - firstmate's agent CLIs
     gemini-cli # Google's coding agent CLI, on Vertex in the org's gcp project
+    rea       # reverse engineer anything - MCP server gemini uses to study web apps and binaries
     uv        # Python package/venv manager - wshobson/agents' generator scripts shell out to `uv run`
     ngrok     # local tunnel - exposes localhost webhooks (e.g. Twilio inbound SMS) to the public internet
     twilio-cli # Twilio CLI - manage numbers/messaging, tail the debugger, from the terminal
@@ -114,7 +189,7 @@ in
     gitleaks  # secret scanner - Snap's pre-push hook refuses a push that carries a key
     graphviz  # `dot` - renders mingrammer/diagrams (Python) architecture diagrams
     ffmpeg    # chunks recordings and pulls frames - Riffrec capture analysis
-    whisper-cpp  # `whisper-cli` - transcribes Snap's feedback recordings on this laptop, see Snap/lab/feedback/transcribe.sh
+    whisper-cpp  # `whisper-cli` - transcribes Snap's feedback recordings on this laptop, see June/tools/feedback/transcribe.sh
     abctl-darwin
     tun2socks  # userspace tun->socks5: laptop half of the pairvpn-clone tunnel (utun + gvisor netstack)
     xcodegen   # generates the pairvpn-clone phone app's .xcodeproj from project.yml
@@ -123,6 +198,8 @@ in
   ];
   fonts.fontconfig.enable = true;
   home.sessionVariables.EDITOR = "nvim";
+  # app-installed clis (t3, herdr-core) link themselves here
+  home.sessionPath = [ "$HOME/.local/bin" ];
 
   programs.zsh = {
     enable = true;
@@ -144,6 +221,10 @@ in
       cc-api = "ANTHROPIC_API_KEY=$(security find-generic-password -ws anthropic) claude --dangerously-skip-permissions --append-system-prompt-file ~/.claude/sr_opus_5_system_prompt.md";
       # cc on the okf account, same config as cc
       cc-okf = "CLAUDE_CONFIG_DIR=$HOME/.claude-okf claude --dangerously-skip-permissions --append-system-prompt-file ~/.claude/sr_opus_5_system_prompt.md";
+      # cc on june-510220's vertex under the google BAA, billed to gcp instead of the claude.ai login
+      cc-hipaa = "CLAUDE_CODE_USE_VERTEX=1 ANTHROPIC_VERTEX_PROJECT_ID=june-510220 CLOUD_ML_REGION=global ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5 ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-5 ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5 claude --dangerously-skip-permissions --append-system-prompt-file ~/.claude/sr_opus_5_system_prompt.md";
+      # cc as firstmate's first mate; subshell so this shell's cwd stays put
+      cc-fm = "(cd ~/Documents/firstmate && claude --dangerously-skip-permissions --append-system-prompt-file ~/.claude/sr_opus_5_system_prompt.md)";
       co = "codex --full-auto";
       # herdr app's terminal cli; the app updates the binary in place
       hc = "$HOME/.local/bin/herdr-core";
@@ -262,6 +343,8 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.gemini/settings.json";
   home.file.".gemini/policies".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.gemini/policies";
+  home.file.".gemini/skills/reverse-engineer-anything".source =
+    "${rea}/lib/rea/skills/reverse-engineer-anything";
   home.file.".pi/agent/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".pi/agent/settings.json".source =

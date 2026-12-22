@@ -1,0 +1,11 @@
+{
+  "name": "firstmate-axi-tree",
+  "private": true,
+  "dependencies": {
+    "chrome-devtools-axi": "0.1.46",
+    "gh-axi": "0.1.53",
+    "lavish-axi": "0.1.100",
+    "quota-axi": "0.1.71",
+    "tasks-axi": "0.2.6"
+  }
+}

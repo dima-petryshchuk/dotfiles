@@ -54,7 +54,9 @@
     onActivation.autoUpdate = true;
     onActivation.upgrade = true;   # keep casks/brews current on rebuild
     onActivation.extraFlags = [ "--force" ];
+    taps = [ "openclaw/tap" ];
     brews = [
+      "openclaw/tap/peekaboo" # mac screen + click/type for agents (computer use)
       "open-code-review"
       "postgresql@16"
       "rtk"
@@ -63,10 +65,10 @@
     casks = [
       "wezterm"
       "claude-code@latest"
+      "krita" # open source, opens layered PSDs
+      "gplates" # opens Melisma's .gpml world
+      "raycast" # global hotkey for Linear quick create
       "ollama-app" # official build ships libmlx, which nix ollama lacks (nvfp4 models need it); runs its own server on :11434
     ];
-    masApps = {
-      Xcode = 497799835; # installed via mas; needs App Store sign-in
-    };
   };
 }
