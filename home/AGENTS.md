@@ -46,6 +46,15 @@ List with `gcloud secrets list --project june-510220 --format="table(name.basena
 - Still ask me before an outward step: creating an account, paying, sending, deleting.
 - Never print a secret a page shows; pipe it where it goes. A repo's own rules on what a session may open win (Snap: no production webapp, logs or real agency WellSky).
 
+## Mac apps
+
+`peekaboo` sees and drives native Mac apps (T3 Code, System Settings, Finder, any desktop app) the way `agent-browser` drives websites. When a task needs a desktop app, do it yourself with it instead of handing me click-by-click steps. A website still goes through `agent-browser`.
+- Once per session, read `peekaboo learn` for how it works.
+- Look first: `peekaboo see --app "<app name>" --path <scratchpad>/x.png --json` lists the window's elements and saves a screenshot to read. `peekaboo app list` gives exact app names.
+- Act in the background where you can: `click`, `type` and the rest with `--window-id` and `--snapshot` from a fresh `see` leave my mouse alone. Electron apps (T3 Code, Slack) expose almost nothing to accessibility, so a click there needs `--foreground --input-strategy synthOnly --global --at x,y`, which takes my mouse and screen: ask me first.
+- `peekaboo permissions status` says what is missing. Screen Recording belongs to its bridge daemon, the Homebrew binary itself, not the terminal, and an upgrade may need it granted again.
+- The same outward-step and secret rules as the browser apply.
+
 ## Working style
 
 - Finish the whole task before stopping. Stop only for a decision that is mine, or before a destructive or outward action. Never end on "want me to continue?" when the next step is obvious.
