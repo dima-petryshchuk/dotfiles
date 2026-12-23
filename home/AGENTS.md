@@ -18,9 +18,16 @@
 - Whenever you create a git worktree, copy over the `.env` file (and any other gitignored files the app needs to run, e.g. `.env.*`) from the source checkout into the new worktree. Worktrees only carry tracked files, so gitignored env files are missing by default and the app will fail to boot until they're copied over.
 - This machine's CLI tools, packages, and system settings are managed declaratively through `~/dotfiles` (a nix-darwin + home-manager flake, symlinked at `~/.dotfiles`). Package installs (`home.packages` in `home.nix`), Homebrew casks/brews (`configuration.nix`), and background services (`launchd.agents` in `home.nix`) all live there - never `brew install`, `npm install -g`, `pip install`, etc. a CLI tool directly, and never edit files under `/nix/store` or `/etc/profiles` (they're generated, read-only in practice). Add the package/service to the appropriate `.nix` file instead, then run `~/dotfiles/rebuild.sh` (needs the user's sudo password interactively - ask them to run it themselves, don't try to pipe a password into `sudo`) to apply it. Also update tracked config files under `home/` (e.g. `home/.config/opencode/opencode.jsonc`) rather than editing the live dotfile directly, since most of `~/.config` is home-manager-managed out-of-store symlinks back into this repo.
 
-## Terminals (Herdr app)
+## Spawning agents
 
-I work in the Herdr app (Herdr.app). Its CLI is `hc`, at `~/.local/bin/herdr-core` (call it by that full path; `hc` is only a shell alias). There is no herdr TUI: the `herdr` command is gone, never use it.
+I work in two apps, T3 Code and Herdr. Check which one this chat is in before starting another agent: `echo "t3=$T3CODE_THREAD_ID herdr=$HC_TERMINAL_ID"`.
+
+- `T3CODE_THREAD_ID` set: this is T3 Code. "Spawn an agent", "subagent" or "delegate" means T3's own tools: the native subagent tool, or `delegate_task` for a background agent, another provider's model or a separate checkout. "Open a thread" means `t3_thread_launch`. Never start an agent with `hc run` or `herdr-core`: I can't see it from T3. If a T3 tool is missing, say so.
+- Only `HC_TERMINAL_ID` set: this is Herdr, and the next section applies.
+
+## Terminals (Herdr app, only when the chat is in Herdr)
+
+Herdr's CLI is `hc`, at `~/.local/bin/herdr-core` (call it by that full path; `hc` is only a shell alias). There is no herdr TUI: the `herdr` command is gone, never use it.
 A chat in the app has `HC_TERMINAL_ID` set (e.g. `t1w`). Terminals are addressed `t7` or by `--name`. `herdr-core <command> --help` is the authority on syntax.
 
 - `hc ls` lists live terminals, `hc read <t>` prints one's screen, `hc get <t>` shows its state.
